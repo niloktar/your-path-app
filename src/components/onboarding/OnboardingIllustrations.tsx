@@ -121,6 +121,22 @@ export function OnboardingIllustration({
             strokeLinejoin="round"
           />
 
+          {/* Yüksek topuz + serbest dalgalı at kuyruğu (arkada) */}
+          <Circle cx={116} cy={35} r={11} fill="#0D1042" />
+          <Path
+            d="M111 36 C96 42, 88 56, 94 72 C98 82, 108 82, 112 72 Z"
+            fill="#0D1042"
+          />
+          {/* Saç tokası (Powdered Lime) */}
+          <Ellipse
+            cx={118}
+            cy={43}
+            rx={6.5}
+            ry={3}
+            transform="rotate(-22 118 43)"
+            fill="#D6FC8E"
+          />
+
           {/* Gövde (Kraliyet Mavisi Kazak) */}
           <Path
             d="M94 102 C96 86, 114 78, 134 80 C152 82, 162 98, 158 134 L154 168 L96 168 Z"
@@ -128,6 +144,17 @@ export function OnboardingIllustration({
             stroke="#0D1042"
             strokeWidth={1.8}
             strokeLinejoin="round"
+          />
+          {/* Açık boyun */}
+          <Rect
+            x={119}
+            y={72}
+            width={11}
+            height={14}
+            rx={5}
+            fill="#FCE2EE"
+            stroke="#0D1042"
+            strokeWidth={1.6}
           />
           {/* Profil kartına doğru uzanan el */}
           <Path
@@ -162,23 +189,35 @@ export function OnboardingIllustration({
             strokeWidth={1.6}
           />
 
-          {/* Saç & Gülümseyen Yüz */}
-          <Path
-            d="M104 60 C104 40, 136 36, 144 54 C150 68, 146 82, 132 86 C116 90, 102 78, 104 60 Z"
-            fill="#0D1042"
+          {/* Gülümseyen Yüz, Kulak & Modern Kahkül */}
+          <Circle
+            cx={113}
+            cy={63}
+            r={4.2}
+            fill="#FCE2EE"
+            stroke="#0D1042"
+            strokeWidth={1.5}
           />
+          <Circle cx={112} cy={69} r={2.5} fill="#FFF09B" stroke="#0D1042" strokeWidth={1.2} />
           <Circle
             cx={126}
-            cy={64}
+            cy={61}
             r={14}
             fill="#FCE2EE"
             stroke="#0D1042"
             strokeWidth={1.7}
           />
-          <Circle cx={123} cy={63} r={1.7} fill="#0D1042" />
-          <Circle cx={132} cy={63} r={1.7} fill="#0D1042" />
+          {/* Üstte yandan ayrılmış modern saç & kahkül */}
           <Path
-            d="M123 70 Q128 74 133 70"
+            d="M112 58 C111 45, 127 42, 138 50 C140 53, 140 56, 139 58 C134 52, 126 51, 118 56 C115 58, 113 59, 112 58 Z"
+            fill="#0D1042"
+          />
+          <Circle cx={123} cy={61} r={1.7} fill="#0D1042" />
+          <Circle cx={133} cy={61} r={1.7} fill="#0D1042" />
+          <Circle cx={119} cy={66} r={2.6} fill="#F8A8D8" opacity={0.75} />
+          <Circle cx={136} cy={66} r={2.6} fill="#F8A8D8" opacity={0.75} />
+          <Path
+            d="M124 67 Q128.5 71 133 67"
             stroke="#0D1042"
             strokeWidth={1.6}
             strokeLinecap="round"
