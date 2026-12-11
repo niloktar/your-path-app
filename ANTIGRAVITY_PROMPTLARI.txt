@@ -1,0 +1,56 @@
+=========================================================
+YOUR PATH SOCIAL CLUB — ANTIGRAVITY 4 AŞAMALI PROMPT SETİ
+=========================================================
+KULLANIM:
+1. Bu ZIP dosyasını klasöre çıkar ve klasörü Antigravity IDE ile aç.
+2. Aşağıdaki 4 promptu sırasıyla (1'den 4'e) Antigravity sohbetine yapıştır.
+   Her aşama bittiğinde onay verip bir sonrakine geç.
+
+---------------------------------------------------------
+AŞAMA 1 (İskelet, Tasarım Sistemi, Üyelik ve Navigasyon)
+---------------------------------------------------------
+Proje klasöründeki `PROJECT_SPEC.md` dosyasını baştan sona oku ve mimariyi, 1 TL = 1.25 Puan ekonomisini, Firestore şemasını ve tasarım dilini (sıcak, minimalist, editoryal; krem/kum tonları, terakota vurgular, serif başlıklar) temel al.
+
+Şimdi sadece Aşama 1'i inşa et:
+1. React Native (Expo) ile mobil uygulama iskeletini kur ve klasör yapısını düzenle.
+2. Mevcut `firestore.rules` ve `functions/src/index.ts` dosyalarını koruyarak Firebase (Auth, Firestore, Cloud Functions) bağlantı yapılandırmasını (`.env` / config dosyalarıyla) ekle.
+3. Kayıt Ol / Giriş Yap ekranlarını tasarla:
+   - Kayıt ekranında Ad, Soyad, E-posta, Şifre, Doğum Tarihi (`birthDate` - YYYY-MM-DD) ve opsiyonel Davet Kodu (`referredBy`) alanları olsun.
+   - Kayıt başarılı olduğunda `users/{uid}` dokümanını `PROJECT_SPEC.md` şemasına uygun oluştur.
+4. Giriş yapıldıktan sonra açılan 4 sekmeli alt navigasyon barını (Tab Bar) oluştur: `Ana Sayfa`, `Etkinlikler`, `Biletlerim`, `Yolculuğum`.
+
+Sadece Aşama 1'i tamamla, ekranların çalıştığını doğrula ve Aşama 2'ye geçmeden önce bana özet ver.
+
+---------------------------------------------------------
+AŞAMA 2 (Ana Sayfa, Maskot Storyleri ve Günün Kartı)
+---------------------------------------------------------
+`PROJECT_SPEC.md` kurallarına ve oluşturduğun tasarım sistemine sadık kalarak şimdi Aşama 2 (Ana Sayfa) ekranını inşa et:
+
+1. Üst Bar (Sabit Header): Sol üstte `"Merhaba, [firstName]"`, sağ üstte bildirim çanı ve tıklanabilir puan rozeti (`✦ [pointsBalance] Puan`).
+2. Maskot & Etkinlik Story Alanı: Firestore `stories` koleksiyonundan süresi dolmamış hikayeleri çek, üstte yuvarlak story balonları göster. Tıklandığında Cloudflare R2 `mediaUrl` tam ekran açılsın.
+3. Günlük Ritüel Kartı ("Modun Nasıl? / Günün Kartını Çek"): Kullanıcının doğum gününde özel kutlama kartı göster; normal günlerde mod seçimi / kart çevirme animasyonuyla `dailyCards` mesajını aç (+7 puan akışı).
+4. Yaklaşan Etkinlikler Akışı: `events` koleksiyonundan `status == "UPCOMING"` olan etkinlikleri minimalist kartlar halinde listele.
+
+Görseller için önbellekleme (`expo-image`) kullan. Tamamlayınca bilgi ver.
+
+---------------------------------------------------------
+AŞAMA 3 (Etkinlik Detay, Harita, 1.25 Puanla Bilet & QR)
+---------------------------------------------------------
+`PROJECT_SPEC.md` ve `functions/src/index.ts` içindeki `redeemTicketWithPoints` fonksiyonuna uygun olarak şimdi Aşama 3 (Etkinlikler & Biletlerim) akışını inşa et:
+
+1. Etkinlik Detay Ekranı: Kapak görseli, başlık, tarih, kontenjan, açıklama ve mekan yanında "Haritada Aç" butonu (`location.lat`, `location.lng` ile cihaz haritasını açsın).
+2. Sabit Alt Kayıt Barı: `Fiyat ile Gör` ve `Puan ile Gör` geçişi. Puan modunda bakiye yeterliyse `redeemTicketWithPoints` Cloud Function'ını çağıran "Puanla Bilet Al" butonu, yetersizse eksik puanı gösteren pasif buton olsun.
+3. Biletlerim Sekmesi: Kullanıcının kendi `tickets` kayıtlarını listele; aktif bilete tıklandığında `qrCodeValue` değerini büyük QR kod olarak göster.
+
+İşlem bitince test edip Aşama 4 için onayımı al.
+
+---------------------------------------------------------
+AŞAMA 4 (Spiral Profil, Google Fotoğraflar Albümü & Admin)
+---------------------------------------------------------
+`PROJECT_SPEC.md` ve `functions/src/index.ts` içindeki `confirmEventCheckIn` yapısına uygun olarak şimdi Aşama 4 (Yolculuğum Profili & Admin) kısmını tamamla:
+
+1. Yolculuğum (Profil) Ekranı: Üye adı, `spiralLevel` ünvanı, toplam puan ve "Arkadaşını Davet Et" kartı (`referralCode` kopyala/paylaş).
+2. İnteraktif Spiral İlerleme Haritası: `users/{uid}/earnedBadges` alt koleksiyonundaki rozetleri SVG tabanlı çizgisel bir spiral rota üzerinde göster.
+3. Rozet Detay & Google Fotoğraflar Albümü: Açılmış bir madalyaya dokunulunca alttan açılan panelde etkinlik özeti ve `googlePhotosAlbumUrl` linkini açan "Etkinlik Fotoğraf Albümünü Aç" butonu olsun.
+4. Puan Geçmişi: `users/{uid}/pointHistory` kayıtlarını listele.
+5. Admin & QR Check-in: `admin/index.html` dosyasını gerçek Firebase/R2 yapılandırmasına bağla ve sadece adminlere görünen QR okutma ekranı (`confirmEventCheckIn`) ekle.

@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your Path Social Club — Yönetim Paneli</title>
+  <style>
+    :root {
+      --bg-canvas: #FAF6F0;
+      --bg-paper: #FFFDF9;
+      --bg-sand: #F2EAE0;
+      --terracotta: #B86542;
+      --terracotta-dark: #964E30;
+      --terracotta-soft: #F5E7DF;
+      --ink-primary: #2A221D;
+      --ink-secondary: #5E5046;
+      --ink-muted: #8C7D71;
+      --border: #E6DDD2;
+      --sage: #586B51;
+      --sage-soft: #ECF1E9;
+      --error: #B4433A;
+      --error-soft: #FBECEB;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      margin: 0;
+      padding: 28px 18px 64px;
+    }
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--terracotta);
+      margin-bottom: 4px;
+    }
+    h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 32px;
+      margin: 0;
+      color: var(--ink-primary);
+    }
+    h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 22px;
+      margin: 0 0 8px;
+    }
+    p.subtitle {
+      color: var(--ink-secondary);
+      font-size: 14px;
+      margin: 6px 0 0;
+      line-height: 1.5;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--bg-sand);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border);
+    }
+    .status-pill.connected {
+      background: var(--sage-soft);
+      color: var(--sage);
+      border-color: #C7D7C0;
+    }
+    .card {
+      background: var(--bg-paper);
+      padding: 26px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 24px rgba(42, 34, 29, 0.05);
+      margin-bottom: 18px;
+    }
+    .card.sand {
+      background: var(--bg-sand);
+      box-shadow: none;
+    }
+    .tabs {
+      display: inline-flex;
+      background: var(--bg-sand);
+      padding: 4px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+      gap: 4px;
+    }
+    .tab-btn {
+      margin: 0;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--bg-paper);
+      color: var(--terracotta-dark);
+      box-shadow: 0 2px 8px rgba(42, 34, 29, 0.08);
+    }
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-top: 14px;
+      color: var(--ink-secondary);
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      margin-top: 6px;
+      border: 1px solid #DDD3C7;
+      border-radius: 10px;
+      font-size: 14px;
+      color: var(--ink-primary);
+      background: #FFFFFF;
+      font-family: inherit;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--terracotta);
+    }
+    textarea { min-height: 82px; resize: vertical; }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 640px) {
+      .row, .row-3 { grid-template-columns: 1fr; }
+    }
+    .badge {
+      display: inline-block;
+      background: var(--terracotta-soft);
+      color: var(--terracotta-dark);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 12.5px;
+      margin-top: 8px;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    button.primary {
+      background: var(--terracotta);
+      color: #FFFDF9;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary:hover { background: var(--terracotta-dark); }
+    button.secondary {
+      background: var(--bg-paper);
+      color: var(--ink-primary);
+      border: 1px solid #D5C8B8;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    details summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--ink-primary);
+      list-style: none;
+    }
+    details summary::before {
+      content: "▸ ";
+      color: var(--terracotta);
+    }
+    details[open] summary::before { content: "▾ "; }
+    .alert {
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      margin-top: 14px;
+      line-height: 1.45;
+      display: none;
+    }
+    .alert.show { display: block; }
+    .alert.success { background: var(--sage-soft); color: var(--sage); border: 1px solid #C6D6BF; }
+    .alert.error { background: var(--error-soft); color: var(--error); border: 1px solid #E9BEBA; }
+    pre {
+      background: #221D1A;
+      color: #F5EFE6;
+      padding: 16px;
+      border-radius: 12px;
+      overflow-x: auto;
+      font-size: 12px;
+      margin-top: 18px;
+    }
+    .hidden { display: none; }
+    .r2-box {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 14px;
+      background: var(--bg-canvas);
+      border: 1px dashed #D6C9BA;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div>
+        <div class="eyebrow">YOUR PATH SOCIAL CLUB · ADMIN</div>
+        <h1>Yönetim Paneli</h1>
+        <p class="subtitle">
+          Firebase Web SDK &amp; Cloudflare R2 entegrasyonu ile etkinlik yayınlayın, 1 TL = 1.25 Puan ekonomisini otomatik hesaplayın ve etkinlik girişinde QR check-in onaylayın.
+        </p>
+      </div>
+      <div id="connectionStatus" class="status-pill">● Firebase Yapılandırılmadı</div>
+    </div>
+
+    <!-- 1. Firebase & Cloudflare R2 Yapılandırma + Admin Girişi -->
+    <div class="card sand">
+      <details id="configDetails">
+        <summary>Firebase Web SDK &amp; Cloudflare R2 Bağlantı Ayarları (admin/config.js veya Yerel Kayıt)</summary>
+        <div class="row" style="margin-top: 10px;">
+          <div>
+            <label>Firebase API Key</label>
+            <input id="cfgApiKey" placeholder="AIza..." />
+          </div>
+          <div>
+            <label>Firebase Auth Domain</label>
+            <input id="cfgAuthDomain" placeholder="your-project.firebaseapp.com" />
+          </div>
+        </div>
+        <div class="row-3">
+          <div>
+            <label>Project ID</label>
+            <input id="cfgProjectId" placeholder="your-project-id" />
+          </div>
+          <div>
+            <label>App ID</label>
+            <input id="cfgAppId" placeholder="1:000:web:000" />
+          </div>
+          <div>
+            <label>Cloud Functions Region</label>
+            <input id="cfgRegion" value="us-central1" />
+          </div>
+        </div>
+        <div class="row-3">
+          <div>
+            <label>Cloudflare R2 Public CDN URL</label>
+            <input id="cfgR2Base" value="https://media.yourpathclub.com" />
+          </div>
+          <div>
+            <label>R2 Presign API Endpoint (S3 PUT)</label>
+            <input id="cfgR2Presign" placeholder="https://api.yourpathclub.com/r2/presign" />
+          </div>
+          <div>
+            <label>R2 API Bearer Token (Opsiyonel)</label>
+            <input id="cfgR2Token" type="password" placeholder="Opsiyonel" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="primary" id="saveConfigBtn" type="button">Ayarları Kaydet &amp; Bağlan</button>
+          <button class="secondary" id="clearConfigBtn" type="button">Yerel Ayarları Temizle</button>
+        </div>
+      </details>
+
+      <!-- Admin Firebase Oturum Çubuğu -->
+      <div class="row-3" style="margin-top: 12px; align-items: end;">
+        <div>
+          <label>Admin E-posta</label>
+          <input id="adminEmail" type="email" placeholder="admin@yourpathclub.com" />
+        </div>
+        <div>
+          <label>Admin Şifre</label>
+          <input id="adminPassword" type="password" placeholder="••••••••" />
+        </div>
+        <div style="display: flex; gap: 8px; margin-top: 6px;">
+          <button class="primary" id="adminSignInBtn" type="button" style="flex: 1;">Admin Girişi</button>
+          <button class="secondary hidden" id="adminSignOutBtn" type="button">Çıkış</button>
+        </div>
+      </div>
+      <div id="authAlert" class="alert"></div>
+    </div>
+
+    <!-- Sekme Geçişi -->
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" id="tabEventBtn" type="button">Etkinlik Oluştur &amp; R2 Yükle</button>
+      <button class="tab-btn" id="tabCheckinBtn" type="button">Kapı QR Check-in</button>
+    </div>
+
+    <!-- SEKME 1: ETKİNLİK OLUŞTUR & CLOUDFLARE R2 YÜKLE -->
+    <div id="eventTabPanel" class="card">
+      <h2>Yeni Atölye / Etkinlik Yayınla</h2>
+      <p class="subtitle">
+        Etkinlik detayları <code>events/{eventId}</code> dokümanına, gizli Google Fotoğraflar albüm linki ise yalnızca katılımcılara check-in sonrası açılmak üzere <code>events/{eventId}/privateDetails/secrets</code> altına yazılır.
+      </p>
+
+      <div class="row">
+        <div>
+          <label>Etkinlik Başlığı</label>
+          <input id="title" value="Kış Temalı Jel Mum Atölyesi" />
+        </div>
+        <div>
+          <label>Etkinlik Tarih &amp; Saati</label>
+          <input id="eventDate" type="datetime-local" />
+        </div>
+      </div>
+
+      <label>Açıklama</label>
+      <textarea id="description">Şeffaf jel balmumu, kuru portakal dilimleri ve doğal esanslarla kendi kış ışığını tasarladığımız sıcak bir atölye buluşması.</textarea>
+
+      <div class="row">
+        <div>
+          <label>Fiyat (TL)</label>
+          <input id="price" type="number" value="800" />
+          <div class="badge" id="pointsPreview">✦ 1.000 Puan · Katılım Ödülü: +150 Puan (1 TL = 1.25 Puan)</div>
+        </div>
+        <div>
+          <label>Kontenjan</label>
+          <input id="capacity" type="number" value="16" />
+        </div>
+      </div>
+
+      <div class="row-3">
+        <div>
+          <label>Mekan Adı</label>
+          <input id="venue" value="Atölye Manifest Beşirli" />
+        </div>
+        <div>
+          <label>Enlem (lat)</label>
+          <input id="lat" type="number" step="0.0001" value="41.0034" />
+        </div>
+        <div>
+          <label>Boylam (lng)</label>
+          <input id="lng" type="number" step="0.0001" value="39.6712" />
+        </div>
+      </div>
+
+      <label>Açık Adres</label>
+      <input id="address" value="Beşirli Mah. Sahil Yolu No:42" />
+
+      <!-- Cloudflare R2 Görsel Yükleme Alanı -->
+      <div class="r2-box">
+        <div class="eyebrow" style="margin-bottom: 8px;">CLOUDFLARE R2 MEDYA YÜKLEYİCİ (ZERO EGRESS)</div>
+        <div class="row" style="align-items: end;">
+          <div>
+            <label style="margin-top: 0;">Hedef Klasör</label>
+            <select id="r2Folder">
+              <option value="events">/events/ (Kapak Görseli)</option>
+              <option value="badges">/badges/ (Spiral Madalya İkonu)</option>
+              <option value="stories">/stories/ (Maskot / Teaser)</option>
+              <option value="cards">/cards/ (Günün Kartı)</option>
+            </select>
+          </div>
+          <div>
+            <label style="margin-top: 0;">Görsel veya Video Dosyası</label>
+            <input id="r2FileInput" type="file" accept="image/*,video/mp4,video/webm" />
+          </div>
+        </div>
+        <div class="row" style="align-items: end; margin-top: 10px;">
+          <div>
+            <label style="margin-top: 0;">Alternatif: Tek Kullanımlık S3 Presigned PUT URL (Opsiyonel)</label>
+            <input id="r2DirectPresignedUrl" placeholder="Presign endpoint yerine doğrudan PUT URL yapıştırabilirsiniz" />
+          </div>
+          <div>
+            <button class="secondary" id="r2UploadBtn" type="button" style="width: 100%; height: 42px;">R2'ye Yükle</button>
+          </div>
+        </div>
+        <div id="r2Alert" class="alert"></div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>Cloudflare R2 Kapak Görseli URL</label>
+          <input id="cover" value="https://media.yourpathclub.com/events/kis-jel-mum.webp" />
+        </div>
+        <div>
+          <label>Cloudflare R2 Madalya İkonu URL</label>
+          <input id="badgeIcon" value="https://media.yourpathclub.com/badges/kis-jel-mum.webp" />
+        </div>
+      </div>
+
+      <label>Google Fotoğraflar Albüm Linki (Gizli — Yalnızca Check-in Yapan Katılımcılara Açılır)</label>
+      <input id="album" value="https://photos.app.goo.gl/ornek-album" />
+
+      <div class="btn-row">
+        <button class="primary" id="publishEventBtn" type="button">Firestore'a Yayınla</button>
+        <button class="secondary" id="previewJsonBtn" type="button">Firestore JSON Önizle</button>
+      </div>
+
+      <div id="eventAlert" class="alert"></div>
+      <pre id="output">// JSON önizleme veya yayın sonucu burada görünecek...</pre>
+    </div>
+
+    <!-- SEKME 2: KAPI QR CHECK-IN (confirmEventCheckIn) -->
+    <div id="checkinTabPanel" class="card hidden">
+      <h2>Organizasyon Günü QR Check-in</h2>
+      <p class="subtitle">
+        Katılımcı biletindeki benzersiz <code>qrCodeValue</code> değerini girip onaylayın. Bu işlem <code>functions/src/index.ts</code> içindeki <code>confirmEventCheckIn</code> Cloud Function'ını tetikler.
+      </p>
+
+      <label>Bilet QR Kod Değeri</label>
+      <input id="checkinQrInput" placeholder="YP-EVT-..." style="text-transform: uppercase; letter-spacing: 1px; font-weight: 600;" />
+
+      <div class="btn-row">
+        <button class="primary" id="confirmCheckinBtn" type="button">Check-in Onayla</button>
+      </div>
+
+      <div id="checkinAlert" class="alert"></div>
+      <pre id="checkinOutput">// Check-in yanıtı burada görünecek...</pre>
+    </div>
+  </div>
+
+  <!-- Opsiyonel yerel config.js (varsa otomatik yüklenir, yoksa sessizce geçer) -->
+  <script src="./config.js" onerror="window.__YP_NO_LOCAL_CONFIG = true;"></script>
+
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged,
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      writeBatch,
+      Timestamp,
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+    import {
+      getFunctions,
+      httpsCallable,
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-functions.js";
+
+    const STORAGE_KEY = "your_path_admin_config_v1";
+    let firebaseAuth = null;
+    let firebaseDb = null;
+    let firebaseFunctions = null;
+    let currentAdminUser = null;
+    let isCurrentUserAdmin = false;
+
+    const $ = (id) => document.getElementById(id);
+
+    // Varsayılan tarih (+4 gün, 19:00)
+    (function initDefaultDate() {
+      const d = new Date();
+      d.setDate(d.getDate() + 4);
+      d.setHours(19, 0, 0, 0);
+      const localIso = new Date(d.getTime() - d.getTimezoneOffset() * 60000)
+        .toISOString()
+        .slice(0, 16);
+      $("eventDate").value = localIso;
+    })();
+
+    function showAlert(elId, type, message) {
+      const el = $(elId);
+      el.className = `alert show ${type}`;
+      el.textContent = message;
+    }
+
+    function hideAlert(elId) {
+      $(elId).className = "alert";
+    }
+
+    function updateStatusPill(text, connected = false) {
+      const pill = $("connectionStatus");
+      pill.textContent = text;
+      pill.className = connected ? "status-pill connected" : "status-pill";
+    }
+
+    function readConfigFromSources() {
+      const savedRaw = localStorage.getItem(STORAGE_KEY);
+      if (savedRaw) {
+        try {
+          return JSON.parse(savedRaw);
+        } catch {
+          // ignore malformed storage
+        }
+      }
+      if (window.YOUR_PATH_ADMIN_CONFIG) {
+        return window.YOUR_PATH_ADMIN_CONFIG;
+      }
+      return {
+        firebase: {
+          apiKey: "",
+          authDomain: "",
+          projectId: "",
+          appId: "",
+          functionsRegion: "us-central1",
+        },
+        r2: {
+          publicBaseUrl: "https://media.yourpathclub.com",
+          presignEndpoint: "",
+          presignAuthToken: "",
+        },
+      };
+    }
+
+    function hydrateConfigInputs(cfg) {
+      $("cfgApiKey").value = cfg.firebase?.apiKey || "";
+      $("cfgAuthDomain").value = cfg.firebase?.authDomain || "";
+      $("cfgProjectId").value = cfg.firebase?.projectId || "";
+      $("cfgAppId").value = cfg.firebase?.appId || "";
+      $("cfgRegion").value = cfg.firebase?.functionsRegion || "us-central1";
+      $("cfgR2Base").value = cfg.r2?.publicBaseUrl || "https://media.yourpathclub.com";
+      $("cfgR2Presign").value = cfg.r2?.presignEndpoint || "";
+      $("cfgR2Token").value = cfg.r2?.presignAuthToken || "";
+    }
+
+    function collectConfigInputs() {
+      return {
+        firebase: {
+          apiKey: $("cfgApiKey").value.trim(),
+          authDomain: $("cfgAuthDomain").value.trim(),
+          projectId: $("cfgProjectId").value.trim(),
+          appId: $("cfgAppId").value.trim(),
+          functionsRegion: $("cfgRegion").value.trim() || "us-central1",
+        },
+        r2: {
+          publicBaseUrl: ($("cfgR2Base").value.trim() || "https://media.yourpathclub.com").replace(/\/$/, ""),
+          presignEndpoint: $("cfgR2Presign").value.trim(),
+          presignAuthToken: $("cfgR2Token").value.trim(),
+        },
+      };
+    }
+
+    function isConfigReady(cfg) {
+      return Boolean(
+        cfg?.firebase?.apiKey &&
+        cfg?.firebase?.projectId &&
+        cfg?.firebase?.appId &&
+        cfg.firebase.apiKey !== "your-firebase-api-key"
+      );
+    }
+
+    function connectFirebase(cfg) {
+      if (!isConfigReady(cfg)) {
+        updateStatusPill("● Firebase Yapılandırılmadı (JSON Önizleme Hazır)", false);
+        return;
+      }
+
+      try {
+        const appName = `yp-admin-${cfg.firebase.projectId}`;
+        const existing = getApps().find((a) => a.name === appName);
+        const app = existing || initializeApp(cfg.firebase, appName);
+        firebaseAuth = getAuth(app);
+        firebaseDb = getFirestore(app);
+        firebaseFunctions = getFunctions(app, cfg.firebase.functionsRegion || "us-central1");
+
+        updateStatusPill(`● Firebase Bağlı (${cfg.firebase.projectId})`, true);
+
+        onAuthStateChanged(firebaseAuth, async (user) => {
+          currentAdminUser = user;
+          if (!user) {
+            isCurrentUserAdmin = false;
+            $("adminSignOutBtn").classList.add("hidden");
+            updateStatusPill(`● Firebase Bağlı (${cfg.firebase.projectId})`, false);
+            return;
+          }
+
+          const token = await user.getIdTokenResult();
+          isCurrentUserAdmin = token.claims?.admin === true;
+          $("adminSignOutBtn").classList.remove("hidden");
+          if (isCurrentUserAdmin) {
+            updateStatusPill(`● Admin Oturumu: ${user.email}`, true);
+          } else {
+            updateStatusPill(`● Oturum Açık (admin claim yok): ${user.email}`, false);
+          }
+        });
+      } catch (err) {
+        updateStatusPill("● Firebase Bağlantı Hatası", false);
+        showAlert("authAlert", "error", `Firebase başlatılamadı: ${err.message}`);
+      }
+    }
+
+    // 1 TL = 1.25 Puan canlı hesaplama
+    function calcPoints() {
+      const tl = Number($("price").value || 0);
+      const pts = Math.round(tl * 1.25);
+      const reward = Math.round(tl * 0.15 * 1.25);
+      $("pointsPreview").textContent =
+        `✦ ${pts.toLocaleString("tr-TR")} Puan · Katılım Ödülü: +${reward} Puan (1 TL = 1.25 Puan)`;
+    }
+
+    function buildEventPayload() {
+      const tl = Number($("price").value || 0);
+      const parsedDate = $("eventDate").value ? new Date($("eventDate").value) : new Date();
+      const title = $("title").value.trim();
+      const slug = title
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/(^-|-$)/g, "");
+
+      return {
+        publicEventDoc: {
+          title,
+          description: $("description").value.trim(),
+          dateIso: parsedDate.toISOString(),
+          status: "UPCOMING",
+          capacity: Number($("capacity").value || 16),
+          registeredCount: 0,
+          priceTRY: tl,
+          pricePoints: Math.round(tl * 1.25),
+          rewardPoints: Math.round(tl * 0.15 * 1.25),
+          location: {
+            venueName: $("venue").value.trim(),
+            address: $("address").value.trim(),
+            lat: Number($("lat").value || 0),
+            lng: Number($("lng").value || 0),
+          },
+          coverImageUrl: $("cover").value.trim(),
+          badgeTemplateId: `badge_${slug || "event"}`,
+          badgeIconUrl: $("badgeIcon").value.trim() || $("cover").value.trim(),
+        },
+        privateSecretsDoc: {
+          googlePhotosAlbumUrl: $("album").value.trim(),
+        },
+      };
+    }
+
+    // Olay dinleyicileri
+    $("price").addEventListener("input", calcPoints);
+    calcPoints();
+
+    $("previewJsonBtn").addEventListener("click", () => {
+      hideAlert("eventAlert");
+      const payload = buildEventPayload();
+      $("output").textContent = JSON.stringify(payload, null, 2);
+    });
+
+    $("saveConfigBtn").addEventListener("click", () => {
+      hideAlert("authAlert");
+      const cfg = collectConfigInputs();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+      connectFirebase(cfg);
+      showAlert("authAlert", "success", "Firebase & Cloudflare R2 yapılandırması tarayıcıya kaydedildi.");
+    });
+
+    $("clearConfigBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      const fallback = readConfigFromSources();
+      hydrateConfigInputs(fallback);
+      updateStatusPill("● Yerel Ayarlar Temizlendi", false);
+      showAlert("authAlert", "success", "Yerel tarayıcı yapılandırması temizlendi.");
+    });
+
+    $("adminSignInBtn").addEventListener("click", async () => {
+      hideAlert("authAlert");
+      if (!firebaseAuth) {
+        showAlert("authAlert", "error", "Önce yukarıdaki bölümden Firebase Web SDK bilgilerinizi kaydedin.");
+        return;
+      }
+      const email = $("adminEmail").value.trim();
+      const password = $("adminPassword").value;
+      if (!email || !password) {
+        showAlert("authAlert", "error", "Admin e-posta ve şifresini girin.");
+        return;
+      }
+      try {
+        await signInWithEmailAndPassword(firebaseAuth, email, password);
+        showAlert("authAlert", "success", "Admin oturumu açıldı.");
+      } catch (err) {
+        showAlert("authAlert", "error", `Giriş başarısız: ${err.message}`);
+      }
+    });
+
+    $("adminSignOutBtn").addEventListener("click", async () => {
+      if (firebaseAuth) {
+        await signOut(firebaseAuth);
+        showAlert("authAlert", "success", "Admin oturumu kapatıldı.");
+      }
+    });
+
+    // Cloudflare R2 S3 uyumlu yükleme
+    $("r2UploadBtn").addEventListener("click", async () => {
+      hideAlert("r2Alert");
+      const file = $("r2FileInput").files?.[0];
+      if (!file) {
+        showAlert("r2Alert", "error", "Lütfen R2'ye yüklenecek bir görsel veya video seçin.");
+        return;
+      }
+
+      const cfg = collectConfigInputs();
+      const folder = $("r2Folder").value;
+      const safeFilename = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "-")}`;
+      const objectKey = `${folder}/${safeFilename}`;
+      const directPresignedUrl = $("r2DirectPresignedUrl").value.trim();
+
+      try {
+        $("r2UploadBtn").disabled = true;
+        let uploadUrl = directPresignedUrl;
+        let publicUrl = `${cfg.r2.publicBaseUrl}/${objectKey}`;
+
+        if (!uploadUrl) {
+          if (!cfg.r2.presignEndpoint) {
+            throw new Error(
+              "R2 Presign API Endpoint veya tek kullanımlık S3 Presigned PUT URL girilmelidir."
+            );
+          }
+          const headers = { "Content-Type": "application/json" };
+          if (cfg.r2.presignAuthToken) {
+            headers["Authorization"] = `Bearer ${cfg.r2.presignAuthToken}`;
+          }
+          const presignRes = await fetch(cfg.r2.presignEndpoint, {
+            method: "POST",
+            headers,
+            body: JSON.stringify({ key: objectKey, contentType: file.type }),
+          });
+          if (!presignRes.ok) {
+            throw new Error(`Presign API hatası (${presignRes.status})`);
+          }
+          const presignJson = await presignRes.json();
+          uploadUrl = presignJson.uploadUrl;
+          if (presignJson.publicUrl) publicUrl = presignJson.publicUrl;
+        }
+
+        const putRes = await fetch(uploadUrl, {
+          method: "PUT",
+          headers: { "Content-Type": file.type || "application/octet-stream" },
+          body: file,
+        });
+        if (!putRes.ok) {
+          throw new Error(`Cloudflare R2 PUT yükleme hatası (${putRes.status})`);
+        }
+
+        if (folder === "badges") {
+          $("badgeIcon").value = publicUrl;
+        } else {
+          $("cover").value = publicUrl;
+        }
+        showAlert("r2Alert", "success", `Dosya R2'ye yüklendi: ${publicUrl}`);
+      } catch (err) {
+        showAlert("r2Alert", "error", err.message || "R2 yüklemesi başarısız oldu.");
+      } finally {
+        $("r2UploadBtn").disabled = false;
+      }
+    });
+
+    // Canlı Firestore Etkinlik Yayınla (`events/{id}` + `privateDetails/secrets`)
+    $("publishEventBtn").addEventListener("click", async () => {
+      hideAlert("eventAlert");
+      const payload = buildEventPayload();
+      $("output").textContent = JSON.stringify(payload, null, 2);
+
+      if (!firebaseDb) {
+        showAlert("eventAlert", "error", "Firestore'a yayınlamak için önce Firebase ayarlarını bağlayın (JSON önizleme aşağıda oluşturuldu).");
+        return;
+      }
+      if (!currentAdminUser || !isCurrentUserAdmin) {
+        showAlert("eventAlert", "error", "firestore.rules gereği yalnızca admin yetkili (token.admin == true) oturumla etkinlik yayınlayabilirsiniz.");
+        return;
+      }
+
+      try {
+        $("publishEventBtn").disabled = true;
+        const eventRef = doc(collection(firebaseDb, "events"));
+        const secretRef = doc(firebaseDb, "events", eventRef.id, "privateDetails", "secrets");
+        const batch = writeBatch(firebaseDb);
+
+        const { dateIso, ...restPublic } = payload.publicEventDoc;
+        batch.set(eventRef, {
+          eventId: eventRef.id,
+          ...restPublic,
+          date: Timestamp.fromDate(new Date(dateIso)),
+        });
+        batch.set(secretRef, {
+          googlePhotosAlbumUrl: payload.privateSecretsDoc.googlePhotosAlbumUrl,
+        });
+
+        await batch.commit();
+        showAlert("eventAlert", "success", `Etkinlik canlı Firestore'a yayınlandı! Event ID: ${eventRef.id}`);
+      } catch (err) {
+        showAlert("eventAlert", "error", `Firestore yazma hatası: ${err.message}`);
+      } finally {
+        $("publishEventBtn").disabled = false;
+      }
+    });
+
+    // Kapı QR Check-in (`confirmEventCheckIn` Cloud Function)
+    $("confirmCheckinBtn").addEventListener("click", async () => {
+      hideAlert("checkinAlert");
+      const qrCodeValue = $("checkinQrInput").value.trim().toUpperCase();
+      if (!qrCodeValue) {
+        showAlert("checkinAlert", "error", "Lütfen geçerli bir QR kod değeri girin.");
+        return;
+      }
+      if (!firebaseFunctions) {
+        showAlert("checkinAlert", "error", "Cloud Functions çağrısı için önce Firebase ayarlarını bağlayın.");
+        return;
+      }
+      if (!currentAdminUser || !isCurrentUserAdmin) {
+        showAlert("checkinAlert", "error", "Check-in işlemi için admin yetkili oturumla giriş yapın.");
+        return;
+      }
+
+      try {
+        $("confirmCheckinBtn").disabled = true;
+        const confirmFn = httpsCallable(firebaseFunctions, "confirmEventCheckIn");
+        const res = await confirmFn({ qrCodeValue });
+        $("checkinOutput").textContent = JSON.stringify(res.data, null, 2);
+        showAlert(
+          "checkinAlert",
+          "success",
+          `Check-in onaylandı: ${res.data.attendeeName} · Spiral #${res.data.spiralStep} (Seviye ${res.data.spiralLevel}) · +${res.data.earnedPoints} Puan`
+        );
+        $("checkinQrInput").value = "";
+      } catch (err) {
+        showAlert("checkinAlert", "error", err.message || "Check-in onaylanamadı.");
+      } finally {
+        $("confirmCheckinBtn").disabled = false;
+      }
+    });
+
+    // Sekme geçişleri
+    $("tabEventBtn").addEventListener("click", () => {
+      $("tabEventBtn").classList.add("active");
+      $("tabCheckinBtn").classList.remove("active");
+      $("eventTabPanel").classList.remove("hidden");
+      $("checkinTabPanel").classList.add("hidden");
+    });
+
+    $("tabCheckinBtn").addEventListener("click", () => {
+      $("tabCheckinBtn").classList.add("active");
+      $("tabEventBtn").classList.remove("active");
+      $("checkinTabPanel").classList.remove("hidden");
+      $("eventTabPanel").classList.add("hidden");
+    });
+
+    // Başlangıç yapılandırmasını yükle
+    const initialCfg = readConfigFromSources();
+    hydrateConfigInputs(initialCfg);
+    connectFirebase(initialCfg);
+  </script>
+</body>
+</html>

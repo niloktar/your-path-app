@@ -1,0 +1,38 @@
+{
+  "expo": {
+    "name": "Your Path Social Club",
+    "slug": "your-path-social-club",
+    "version": "1.0.0",
+    "scheme": "yourpath",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#FAFAF4",
+    "splash": {
+      "backgroundColor": "#000181"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.yourpathclub.app"
+    },
+    "android": {
+      "package": "com.yourpathclub.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#000181"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "name": "Your Path Social Club",
+      "backgroundColor": "#FAFAF4",
+      "themeColor": "#000181"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
