@@ -1,6 +1,9 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
+  Animated,
+  Easing,
   KeyboardAvoidingView,
+  PanResponder,
   Platform,
   Pressable,
   ScrollView,
@@ -32,6 +35,170 @@ export default function LoginScreen() {
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  // Yukarı kaydırarak Kayıt Ol ekranına geçiş animasyonu & jesti
+  const dragY = useRef(new Animated.Value(0)).current;
+  const bounceY = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(bounceY, {
+          toValue: -6,
+          duration: 750,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: false,
+        }),
+        Animated.timing(bounceY, {
+          toValue: 0,
+          duration: 750,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: false,
+        }),
+      ])
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [bounceY]);
+
+  const navigateToRegister = useRef(() => {}).current;
+  const triggerRegisterSlide = () => {
+    Animated.timing(dragY, {
+      toValue: -140,
+      duration: 210,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: false,
+    }).start(() => {
+      dragY.setValue(0);
+      router.push("/(auth)/register");
+    });
+  };
+  const triggerRegisterRef = useRef(triggerRegisterSlide);
+  triggerRegisterRef.current = triggerRegisterSlide;
+
+  // Web & Mobil Safari PWA için doğrudan dokunmatik / pointer yukarı kaydırma desteği
+  useEffect(() => {
+    if (Platform.OS !== "web" || showForm) return;
+    if (typeof window === "undefined") return;
+
+    let startY: number | null = null;
+    let startX: number | null = null;
+    let active = false;
+
+    const handleStart = (x: number, y: number) => {
+      startX = x;
+      startY = y;
+      active = true;
+    };
+
+    const handleMove = (x: number, y: number) => {
+      if (!active || startY === null || startX === null) return;
+      const dy = y - startY;
+      const dx = x - startX;
+      if (dy < -10 && Math.abs(dy) > Math.abs(dx)) {
+        dragY.setValue(Math.max(dy * 0.55, -130));
+      }
+    };
+
+    const handleEnd = (x: number, y: number) => {
+      if (!active || startY === null || startX === null) return;
+      const dy = y - startY;
+      const dx = x - startX;
+      active = false;
+      startY = null;
+      startX = null;
+
+      if (dy < -55 && Math.abs(dy) > Math.abs(dx)) {
+        triggerRegisterRef.current();
+      } else {
+        Animated.spring(dragY, {
+          toValue: 0,
+          useNativeDriver: false,
+          bounciness: 6,
+        }).start();
+      }
+    };
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length === 1) {
+        handleStart(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length === 1) {
+        handleMove(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    };
+    const onTouchEnd = (e: TouchEvent) => {
+      if (e.changedTouches.length > 0) {
+        handleEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+      }
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType !== "touch") {
+        handleStart(e.clientX, e.clientY);
+      }
+    };
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType !== "touch") {
+        handleMove(e.clientX, e.clientY);
+      }
+    };
+    const onPointerUp = (e: PointerEvent) => {
+      if (e.pointerType !== "touch") {
+        handleEnd(e.clientX, e.clientY);
+      }
+    };
+
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: true });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    window.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+
+    return () => {
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+    };
+  }, [showForm, dragY]);
+
+  const panResponder = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_evt, gesture) =>
+        Platform.OS !== "web" &&
+        gesture.dy < -14 &&
+        Math.abs(gesture.dy) > Math.abs(gesture.dx),
+      onPanResponderMove: (_evt, gesture) => {
+        if (gesture.dy < 0) {
+          dragY.setValue(Math.max(gesture.dy * 0.55, -130));
+        }
+      },
+      onPanResponderRelease: (_evt, gesture) => {
+        if (gesture.dy < -55 || gesture.vy < -0.35) {
+          triggerRegisterRef.current();
+        } else {
+          Animated.spring(dragY, {
+            toValue: 0,
+            useNativeDriver: false,
+            bounciness: 6,
+          }).start();
+        }
+      },
+      onPanResponderTerminate: () => {
+        Animated.spring(dragY, {
+          toValue: 0,
+          useNativeDriver: false,
+        }).start();
+      },
+    })
+  ).current;
+
+  void navigateToRegister;
 
   const handleLogin = async () => {
     setFormError(null);
@@ -88,8 +255,11 @@ export default function LoginScreen() {
 
       <SafeAreaView style={styles.safeArea} edges={["top"]}>
         {!showForm ? (
-          /* REFERANS GÖRSEL KARŞILAMA EKRANI: Kraliyet Mavisi + Eğimli Pastel Stickerlar + Lime Tepe */
-          <View style={styles.welcomeLayout}>
+          /* REFERANS GÖRSEL KARŞILAMA EKRANI: Kraliyet Mavisi + Eğimli Pastel Stickerlar + Yukarı Kaydırarak Kayıt Ol */
+          <View
+            style={styles.welcomeLayout}
+            {...panResponder.panHandlers}
+          >
             <View style={styles.heroTop}>
               <Pressable
                 testID="replay-onboarding-button"
@@ -105,14 +275,14 @@ export default function LoginScreen() {
               </Pressable>
 
               <Text style={styles.heroTitle}>
-                Your Path{"\n"}Social Club{"\n"}Seni Bekliyor
+                Your Path{"\n"}Social Club
               </Text>
               <Text style={styles.heroSubtitle}>
-                Yaratıcı atölyeler, yeni tanışmalar ve kendi spiral rotan.
+                Güzel buluşmalar, yaratıcı atölyeler ve yeni tanışmalar seni bekliyor.
               </Text>
             </View>
 
-            {/* Eğimli Pastel Pill Stickerlar (atölye · keşfet · spiral) */}
+            {/* Eğimli Pastel Pill Stickerlar (atölye · keşfet · buluşmalar) */}
             <View style={styles.stickersStage}>
               <View style={[styles.stickerPill, styles.stickerYellow]}>
                 <Text style={[styles.stickerText, styles.stickerYellowText]}>
@@ -129,51 +299,67 @@ export default function LoginScreen() {
 
                 <View style={[styles.stickerPill, styles.stickerMint]}>
                   <Text style={[styles.stickerText, styles.stickerMintText]}>
-                    spiral
+                    buluşmalar
                   </Text>
                 </View>
               </View>
             </View>
 
-            {/* Alt Powdered Lime (#D0FFA4) Kavisli Tepe & >> Giriş Butonu */}
-            <View style={styles.limeHill}>
+            {/* Alt Powdered Lime (#D4FB8B) Kavisli Tepe — Yukarı Kaydır veya Dokun -> Kayıt Ol */}
+            <Animated.View
+              style={[
+                styles.limeHill,
+                { transform: [{ translateY: dragY }] },
+              ]}
+            >
+              <View style={styles.swipeHandle} />
+
               <Pressable
-                testID="open-login-form-button"
+                testID="swipe-up-register-button"
                 accessibilityRole="button"
-                accessibilityLabel="Giriş formunu aç"
-                onPress={() => setShowForm(true)}
+                accessibilityLabel="Yukarı kaydırarak kayıt ekranına geç"
+                onPress={triggerRegisterSlide}
                 style={({ pressed }) => [
                   styles.arrowCircleBtn,
                   pressed && styles.pressed,
                 ]}
               >
-                <Ionicons
-                  name="chevron-forward-outline"
-                  size={24}
-                  color="#FFFFFF"
-                  style={styles.chevronFirst}
-                />
-                <Ionicons
-                  name="chevron-forward-outline"
-                  size={24}
-                  color="#FFFFFF"
-                  style={styles.chevronSecond}
-                />
+                <Animated.View
+                  style={[
+                    styles.chevronUpStack,
+                    { transform: [{ translateY: bounceY }] },
+                  ]}
+                >
+                  <Ionicons
+                    name="chevron-up-outline"
+                    size={22}
+                    color="#FFFFFF"
+                    style={styles.chevronUpTop}
+                  />
+                  <Ionicons
+                    name="chevron-up-outline"
+                    size={22}
+                    color="#FFFFFF"
+                    style={styles.chevronUpBottom}
+                  />
+                </Animated.View>
               </Pressable>
 
-              <Text style={styles.limeActionTitle}>Giriş Yap &amp; Başla</Text>
+              <Text style={styles.limeActionTitle}>
+                Yukarı Kaydır · Kayıt Ol
+              </Text>
 
               <View style={styles.limeLinksRow}>
                 <Pressable
-                  testID="go-to-register-button"
+                  testID="open-login-form-button"
                   accessibilityRole="button"
-                  onPress={() => router.push("/(auth)/register")}
+                  onPress={() => setShowForm(true)}
                   style={({ pressed }) => [
                     styles.limeOutlinePill,
                     pressed && styles.pressed,
                   ]}
                 >
-                  <Text style={styles.limeOutlinePillText}>Üye Ol</Text>
+                  <Text style={styles.limeOutlinePillText}>Giriş Yap</Text>
                 </Pressable>
 
                 {!isFirebaseConfigured ? (
@@ -192,7 +378,7 @@ export default function LoginScreen() {
                   </Pressable>
                 ) : null}
               </View>
-            </View>
+            </Animated.View>
           </View>
         ) : (
           /* GİRİŞ FORMU GÖRÜNÜMÜ */
@@ -333,7 +519,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "space-between",
     alignItems: "center",
-    paddingTop: spacing.xxl,
+    paddingTop: spacing.lg,
   },
   heroTop: {
     alignItems: "center",
@@ -390,14 +576,14 @@ const styles = StyleSheet.create({
     marginTop: -6,
   },
   stickerPill: {
-    paddingHorizontal: 32,
-    paddingVertical: 15,
+    paddingHorizontal: 26,
+    paddingVertical: 14,
     borderRadius: radii.pill,
     ...shadows.floating,
   },
   stickerYellow: {
     backgroundColor: "#FFF199",
-    transform: [{ rotate: "-11deg" }],
+    transform: [{ rotate: "-10deg" }],
     marginBottom: 4,
     zIndex: 3,
   },
@@ -408,14 +594,14 @@ const styles = StyleSheet.create({
   },
   stickerMint: {
     backgroundColor: "#B7F5EC",
-    transform: [{ rotate: "6deg" }],
+    transform: [{ rotate: "5deg" }],
     marginTop: 8,
     zIndex: 1,
   },
   stickerText: {
     fontFamily: fonts.posterSerifRegular,
-    fontSize: 27,
-    lineHeight: 32,
+    fontSize: 25,
+    lineHeight: 30,
     letterSpacing: -0.3,
   },
   stickerYellowText: {
@@ -432,28 +618,38 @@ const styles = StyleSheet.create({
     backgroundColor: "#D4FB8B",
     borderTopLeftRadius: 240,
     borderTopRightRadius: 240,
-    paddingTop: 34,
+    paddingTop: 18,
     paddingBottom: 38,
     paddingHorizontal: "12%",
     alignItems: "center",
     zIndex: 3,
+  },
+  swipeHandle: {
+    width: 44,
+    height: 5,
+    borderRadius: radii.pill,
+    backgroundColor: "rgba(0, 1, 129, 0.22)",
+    marginBottom: 14,
   },
   arrowCircleBtn: {
     width: 64,
     height: 64,
     borderRadius: 32,
     backgroundColor: ROYAL_BLUE,
-    flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: spacing.sm,
     ...shadows.floating,
   },
-  chevronFirst: {
-    marginRight: -11,
+  chevronUpStack: {
+    alignItems: "center",
+    justifyContent: "center",
   },
-  chevronSecond: {
-    marginLeft: -2,
+  chevronUpTop: {
+    marginBottom: -12,
+  },
+  chevronUpBottom: {
+    marginTop: 0,
   },
   limeActionTitle: {
     fontFamily: fonts.displaySemiBold,

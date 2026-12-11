@@ -8,7 +8,7 @@ import Svg, {
   Rect,
 } from "react-native-svg";
 
-export type OnboardingSlideArtId = "workshops" | "points" | "invite";
+export type OnboardingSlideArtId = "signup" | "workshops" | "points" | "invite";
 
 /**
  * 1. referans görseldeki modern editoryal ince çizgili karakter illüstrasyonları
@@ -24,6 +24,175 @@ export function OnboardingIllustration({
   height?: number;
 }) {
   switch (variant) {
+    case "signup":
+      // Slide 1 (Pastel Sky-Lavender arka plan): Hemen Kayıt Ol — profil kartı & kulüp daveti tutan karakter
+      return (
+        <Svg width={width} height={height} viewBox="0 0 280 260" fill="none">
+          {/* Arka dekoratif pastel bulut/daire */}
+          <Circle cx={142} cy={126} r={86} fill="#FFFFFF" opacity={0.62} />
+
+          {/* Yüzen profil / üyelik kartı (sağ üst) */}
+          <G transform="rotate(6 196 72)">
+            <Rect
+              x={152}
+              y={44}
+              width={86}
+              height={58}
+              rx={12}
+              fill="#D6FC8E"
+              stroke="#0D1042"
+              strokeWidth={1.8}
+            />
+            <Circle
+              cx={174}
+              cy={73}
+              r={13}
+              fill="#E8A0FF"
+              stroke="#0D1042"
+              strokeWidth={1.6}
+            />
+            <Circle cx={170} cy={71} r={1.6} fill="#0D1042" />
+            <Circle cx={178} cy={71} r={1.6} fill="#0D1042" />
+            <Path
+              d="M171 77 Q174 80 177 77"
+              stroke="#0D1042"
+              strokeWidth={1.5}
+              strokeLinecap="round"
+            />
+            <Line
+              x1={194}
+              y1={66}
+              x2={226}
+              y2={66}
+              stroke="#0D1042"
+              strokeWidth={2.2}
+              strokeLinecap="round"
+            />
+            <Line
+              x1={194}
+              y1={76}
+              x2={218}
+              y2={76}
+              stroke="#0D1042"
+              strokeWidth={1.8}
+              strokeLinecap="round"
+              opacity={0.65}
+            />
+          </G>
+
+          {/* Sol üst onay rozeti */}
+          <Circle
+            cx={62}
+            cy={74}
+            r={16}
+            fill="#FFF09B"
+            stroke="#0D1042"
+            strokeWidth={1.8}
+          />
+          <Path
+            d="M55 74 L60 79 L70 68"
+            stroke="#0D1042"
+            strokeWidth={2.2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+
+          {/* Bacaklar & Ayakkabılar */}
+          <Path
+            d="M108 164 L96 226 L116 228 L130 166 Z"
+            fill="#0D1042"
+          />
+          <Path
+            d="M132 164 L152 226 L132 230 L114 168 Z"
+            fill="#1D42B8"
+          />
+          <Path
+            d="M72 234 C72 226, 86 222, 98 222 L116 226 L116 240 L72 240 Z"
+            fill="#F6B4FF"
+            stroke="#0D1042"
+            strokeWidth={1.8}
+            strokeLinejoin="round"
+          />
+          <Path
+            d="M132 226 L152 222 L168 232 L168 240 L132 240 Z"
+            fill="#F6B4FF"
+            stroke="#0D1042"
+            strokeWidth={1.8}
+            strokeLinejoin="round"
+          />
+
+          {/* Gövde (Kraliyet Mavisi Kazak) */}
+          <Path
+            d="M94 102 C96 86, 114 78, 134 80 C152 82, 162 98, 158 134 L154 168 L96 168 Z"
+            fill="#4B6BFF"
+            stroke="#0D1042"
+            strokeWidth={1.8}
+            strokeLinejoin="round"
+          />
+          {/* Profil kartına doğru uzanan el */}
+          <Path
+            d="M144 98 L174 86 L180 100 L146 116"
+            fill="#4B6BFF"
+            stroke="#0D1042"
+            strokeWidth={1.8}
+            strokeLinejoin="round"
+          />
+          <Circle
+            cx={180}
+            cy={92}
+            r={7.5}
+            fill="#FCE2EE"
+            stroke="#0D1042"
+            strokeWidth={1.6}
+          />
+          {/* El sallayan sol kol */}
+          <Path
+            d="M100 104 L68 122 L76 134 L104 120"
+            fill="#4B6BFF"
+            stroke="#0D1042"
+            strokeWidth={1.8}
+            strokeLinejoin="round"
+          />
+          <Circle
+            cx={68}
+            cy={127}
+            r={7.5}
+            fill="#FCE2EE"
+            stroke="#0D1042"
+            strokeWidth={1.6}
+          />
+
+          {/* Saç & Gülümseyen Yüz */}
+          <Path
+            d="M104 60 C104 40, 136 36, 144 54 C150 68, 146 82, 132 86 C116 90, 102 78, 104 60 Z"
+            fill="#0D1042"
+          />
+          <Circle
+            cx={126}
+            cy={64}
+            r={14}
+            fill="#FCE2EE"
+            stroke="#0D1042"
+            strokeWidth={1.7}
+          />
+          <Circle cx={123} cy={63} r={1.7} fill="#0D1042" />
+          <Circle cx={132} cy={63} r={1.7} fill="#0D1042" />
+          <Path
+            d="M123 70 Q128 74 133 70"
+            stroke="#0D1042"
+            strokeWidth={1.6}
+            strokeLinecap="round"
+          />
+
+          {/* Işıltılar */}
+          <Path
+            d="M220 144 L223 151 L230 154 L223 157 L220 164 L217 157 L210 154 L217 151 Z"
+            fill="#1D42B8"
+          />
+          <Circle cx={52} cy={176} r={5.5} fill="#83E7FF" />
+        </Svg>
+      );
+
     case "workshops":
       // Slide 1 (Butter Cream arka plan): Atölye takvimi & yaratıcı masa kuran karakter
       return (

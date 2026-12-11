@@ -23,9 +23,18 @@ interface OnboardingSlide {
   body: string;
   ctaLabel: string;
   showNotificationToggle?: boolean;
+  showDirectRegister?: boolean;
 }
 
 const SLIDES: OnboardingSlide[] = [
+  {
+    id: "signup",
+    bgColor: "#E4F0FF", // Pastel Sky-Lavender
+    title: "Kayıt ol & aramıza katıl",
+    body: "Ücretsiz profilini oluştur, kulüp avatarını seç; şehrin en keyifli yaratıcı buluşmalarına hemen başla.",
+    ctaLabel: "Devam Et",
+    showDirectRegister: true,
+  },
   {
     id: "workshops",
     bgColor: "#FFF3CE", // Butter Cream
@@ -64,9 +73,9 @@ export default function OnboardingScreen() {
   const slide = SLIDES[step];
   const isLast = step === SLIDES.length - 1;
 
-  const finishOnboarding = async () => {
+  const finishOnboarding = async (target: "/(auth)/login" | "/(auth)/register" = "/(auth)/login") => {
     await markOnboardingSeen();
-    router.replace("/(auth)/login");
+    router.replace(target);
   };
 
   const handleNext = async () => {
@@ -134,7 +143,7 @@ export default function OnboardingScreen() {
               <Pressable
                 testID="onboarding-skip-button"
                 accessibilityRole="button"
-                onPress={finishOnboarding}
+                onPress={() => finishOnboarding("/(auth)/login")}
                 hitSlop={10}
                 style={({ pressed }) => [
                   styles.navGhostBtn,
@@ -194,6 +203,20 @@ export default function OnboardingScreen() {
             >
               <Text style={styles.ctaText}>{slide.ctaLabel}</Text>
             </Pressable>
+
+            {slide.showDirectRegister ? (
+              <Pressable
+                testID="onboarding-register-now-button"
+                accessibilityRole="button"
+                onPress={() => finishOnboarding("/(auth)/register")}
+                style={({ pressed }) => [
+                  styles.secondaryCtaButton,
+                  pressed && styles.pressed,
+                ]}
+              >
+                <Text style={styles.secondaryCtaText}>Doğrudan Kayıt Ol</Text>
+              </Pressable>
+            ) : null}
           </View>
         </View>
       </SafeAreaView>
@@ -335,6 +358,16 @@ const styles = StyleSheet.create({
     fontFamily: fonts.sansBold,
     fontSize: 15.5,
     color: "#FFFFFF",
+  },
+  secondaryCtaButton: {
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+  },
+  secondaryCtaText: {
+    fontFamily: fonts.sansBold,
+    fontSize: 13.5,
+    color: colors.inkPrimary,
+    textDecorationLine: "underline",
   },
   pressed: {
     opacity: 0.75,
